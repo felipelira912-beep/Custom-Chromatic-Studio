@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#11121b">
+  <meta name="description" content="Crie chromatic scales personalizadas, edite samples e loops e exporte pacotes de áudio diretamente no navegador.">
+  <title>Custom Chromatic Studio</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">♪</span><span>Custom <b>Chromatic</b> Studio<small>WEB SAMPLE WORKSHOP</small></span></a>
+  <div class="top-actions"><span class="local-pill"><i></i> Processamento local</span><button id="themeBtn" class="icon-btn" aria-label="Alternar tema">☼</button></div>
+</header>
+
+<main class="shell">
+  <section class="intro">
+    <div><p class="eyebrow">SAMPLE MAPPING • CHROMATIC WORKFLOW</p><h1>Monte seu <span>som.</span></h1><p class="muted">Crie escalas cromáticas, personalize cada nota e prepare seus samples para DirectWave — tudo no navegador.</p></div>
+    <div class="intro-chip"><strong>01</strong><span>Importe<br>seus samples</span></div>
+  </section>
+
+  <nav class="tabs" aria-label="Seções">
+    <button class="tab active" data-tab="generator">♫ <span>Gerador</span></button>
+    <button class="tab" data-tab="editor">☷ <span>Editor de notas</span></button>
+    <button class="tab" data-tab="export">⇩ <span>Exportar</span></button>
+  </nav>
+
+  <section id="generator" class="panel active">
+    <div class="section-head"><div><p class="eyebrow">ETAPA 1</p><h2>Chromatic Scale Generator</h2><p class="muted small">Adicione um ou mais áudios. Os samples serão distribuídos pelas notas na ordem escolhida.</p></div><span class="step">01 / 03</span></div>
+    <div class="card">
+      <div class="card-title"><div><h3>Seus samples</h3><p class="muted small">WAV, MP3, OGG, M4A, FLAC (conforme suporte do navegador)</p></div><span id="sampleCount" class="count">0 arquivos</span></div>
+      <label class="dropzone" id="dropzone"><input id="files" type="file" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac" multiple><span class="upload-icon">＋</span><b>Toque para escolher ou solte os áudios aqui</b><small>Os arquivos não são enviados para nenhum servidor.</small></label>
+      <div id="sampleList" class="sample-list empty">Nenhum sample adicionado.</div>
+      <div class="inline-actions"><button id="clearSamples" class="btn ghost" disabled>Limpar lista</button><button id="shuffleSamples" class="btn ghost" disabled>↝ Embaralhar ordem</button></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><div><h3>Configuração da escala</h3><p class="muted small">Defina a região de notas que deseja criar.</p></div></div>
+      <div class="form-grid">
+        <label>Nota inicial<select id="rootNote"></select></label>
+        <label>Oitava inicial<select id="rootOctave"></select></label>
+        <label>Quantidade de notas<input id="noteCount" type="number" min="1" max="128" value="24"></label>
+        <label>Distribuição<select id="distribution"><option value="cycle">Repetir samples em ciclo</option><option value="one">Um sample por nota (até acabar)</option></select></label>
+        <label class="checkline full"><input id="transpose" type="checkbox" checked><span><b>Afinar cada nota</b><small>Transpõe o sample por semitons conforme a nota gerada.</small></span></label>
+        <label class="checkline full"><input id="normalize" type="checkbox"><span><b>Normalizar volume</b><small>Equilibra o pico de cada nota durante a exportação.</small></span></label>
+      </div>
+      <div class="inline-actions end"><button id="generate" class="btn primary">✦ Gerar chromatic scale</button></div>
+    </div>
+    <div class="card keyboard-card">
+      <div class="card-title"><div><h3>Prévia do teclado</h3><p class="muted small">Toque em uma nota para ouvir.</p></div><span id="generatedCount" class="count">0 notas</span></div>
+      <div id="keyboard" class="keyboard empty-keyboard">Gere uma escala para visualizar as notas.</div>
+    </div>
+  </section>
+
+  <section id="editor" class="panel">
+    <div class="section-head"><div><p class="eyebrow">ETAPA 2</p><h2>Editor individual</h2><p class="muted small">Selecione uma nota para ajustar sample, afinação, volume e loop.</p></div><span class="step">02 / 03</span></div>
+    <div class="editor-layout">
+      <div class="card note-card"><div class="card-title"><h3>Notas geradas</h3><span id="editorCount" class="count">0</span></div><div id="noteList" class="note-list empty">Gere uma escala primeiro.</div></div>
+      <div class="card detail-card">
+        <div id="emptyEditor" class="empty-state"><span>♫</span><b>Nenhuma nota selecionada</b><small>Gere uma escala e selecione uma nota na lista.</small></div>
+        <div id="noteDetail" hidden>
+          <div class="card-title"><div><p class="eyebrow">NOTA SELECIONADA</p><h3 id="detailName">C5</h3></div><button id="previewNote" class="btn primary">▶ Ouvir</button></div>
+          <label>Sample<select id="noteSample"></select></label>
+          <div class="form-grid two">
+            <label>Pitch (semitons)<input id="notePitch" type="number" min="-48" max="48" step="1"></label>
+            <label>Volume (%)<input id="noteVolume" type="number" min="0" max="200" step="1"></label>
+          </div>
+          <div class="wave-wrap"><div class="wave-title"><b>Forma de onda</b><span id="durationLabel">—</span></div><canvas id="waveform" height="100"></canvas></div>
+          <label class="checkline"><input id="loopEnabled" type="checkbox"><span><b>Ativar loop nesta nota</b><small>Desativado: o áudio toca até terminar.</small></span></label>
+          <div id="loopControls" class="form-grid two">
+            <label>Loop start (segundos)<input id="loopStart" type="number" min="0" step="0.01"></label>
+            <label>Loop end (segundos)<input id="loopEnd" type="number" min="0" step="0.01"></label>
+          </div>
+          <p class="hint">Os pontos de loop são aplicados à prévia e registrados no pacote de exportação. Ajuste os tempos de acordo com a duração do sample.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="export" class="panel">
+    <div class="section-head"><div><p class="eyebrow">ETAPA 3</p><h2>Exportar seu instrumento</h2><p class="muted small">Baixe os samples transpostos e um mapa de notas para organizar no sampler.</p></div><span class="step">03 / 03</span></div>
+    <div class="card">
+      <label>Nome do instrumento<input id="instrumentName" type="text" value="Minha Chromatic Scale" maxlength="60"></label>
+      <div class="form-grid">
+        <label>Formato de áudio<select id="quality"><option value="wav16">WAV 16-bit</option><option value="wav24">WAV 24-bit</option><option value="wav32">WAV 32-bit float</option></select></label>
+        <label>Exportar loops<select id="loopExport"><option value="keep">Manter configuração por nota</option><option value="off">Exportar sem loops</option><option value="on">Ativar loop em todas (quando configurado)</option></select></label>
+      </div>
+      <div class="export-info"><span>ⓘ</span><p><b>Sobre o formato DWP</b><br>O formato nativo DirectWave é específico. Esta versão exporta um pacote ZIP com os WAVs individuais e um arquivo de mapeamento JSON com notas, faixas de teclado e loops. Ele é um pacote de preparação, não um preset .dwp nativo. Para habilitar DWP real, será necessário validar a estrutura com um preset de exemplo.</p></div>
+      <div class="export-summary"><div><small>NOTAS</small><b id="summaryNotes">0</b></div><div><small>SAMPLES</small><b id="summarySamples">0</b></div><div><small>LOOPS</small><b id="summaryLoops">0</b></div></div>
+      <button id="exportPack" class="btn primary wide" disabled>⇩ Baixar pacote de samples (.zip)</button>
+      <button id="saveProject" class="btn secondary wide" disabled>Salvar projeto (.json)</button>
+      <label class="import-project">Abrir projeto salvo (.json)<input id="loadProject" type="file" accept="application/json,.json"></label>
+      <p id="exportStatus" class="status" role="status"></p>
+    </div>
+    <div class="card">
+      <h3>Próximo passo: DWP nativo</h3>
+      <p class="muted small">O pacote gerado organiza os arquivos para mapeamento no DirectWave, mas não deve ser renomeado para .dwp. Quando houver um DWP de referência válido, podemos implementar e testar o exportador monolítico para FL Studio Mobile.</p>
+    </div>
+  </section>
+  <footer><span>Custom Chromatic Studio</span><span>Áudio processado neste dispositivo · v0.1.0</span></footer>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
